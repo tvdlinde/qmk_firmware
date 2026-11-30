@@ -366,6 +366,14 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
 }
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+  // Space Cadet Shift sends "(" / ")" on release unless it saw another key
+  // pressed meanwhile. Auto Shift (numbers, symbols, Tab) and tap dance swallow
+  // key presses before Space Cadet runs, so e.g. a quick Shift+/ gave "?(".
+  // This function runs before both, so cancel the pending paren here.
+  if (record->event.pressed) {
+    reset_space_cadet();
+  }
+
   switch (keycode) {
   case QK_MODS ... QK_MODS_MAX: 
     // Mouse keys with modifiers work inconsistently across operating systems, this makes sure that modifiers are always

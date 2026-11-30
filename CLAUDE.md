@@ -108,6 +108,13 @@ Oryx-exported keymap that follows its own conventions — see below):
   `ALT_GUIT` (hold Alt, tap GUI+T), loosely mirroring the Moonlander's lower
   row. Both are `'*'` in `chordal_hold_layout` so same-hand GUI/Alt chords
   (GUI+1..5 etc.) still resolve as holds.
+- **Space Cadet vs Auto Shift / tap dance** (all three boards): Space Cadet
+  Shift (`SC_LSPO`/`SC_RSPC`) only cancels its `(`/`)` if it *sees* another
+  key press, but Auto Shift (numbers, symbols, Tab) and tap dance consume
+  presses earlier in QMK's chain, so a quick Shift+/ gave `?(`. Fixed by
+  calling `reset_space_cadet()` on every press at the top of
+  `process_record_user()`, which runs before both. Keep it first in that
+  function.
 - **Tap dances**: `TD_1`–`TD_5`, mostly for Belgian-French dead-key/accent
   input (e.g. `RALT(KC_QUOTE)`, `RALT(KC_GRAVE)` variants) via
   `ACTION_TAP_DANCE_FN_ADVANCED`, plus two simple `ACTION_TAP_DANCE_DOUBLE`.

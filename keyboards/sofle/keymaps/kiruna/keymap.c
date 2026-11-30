@@ -135,6 +135,14 @@ uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_
 // Mod-taps whose tap sends a modified key (a mod-tap can only tap a basic keycode,
 // so the tap is overridden here; the hold still goes through the tap-hold engine).
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    // Space Cadet Shift sends "(" / ")" on release unless it saw another key
+    // pressed meanwhile. Auto Shift (numbers, symbols, Tab) and tap dance swallow
+    // key presses before Space Cadet runs, so e.g. a quick Shift+/ gave "?(".
+    // This function runs before both, so cancel the pending paren here.
+    if (record->event.pressed) {
+        reset_space_cadet();
+    }
+
     switch (keycode) {
         case LGUI_T(KC_BSPC):
             // Now a genuine mod-tap: hold = Left GUI (decided by QMK's tap-hold engine,
